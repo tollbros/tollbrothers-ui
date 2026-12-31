@@ -1,3 +1,5 @@
+const ALLOWED_DOMAINS = ['tollbrothers.com', 'tollbrothersmortgage.com']
+
 /**
  * Formats a message to convert phone numbers and URLs into markdown links
  * @param {string} message - The message text to format
@@ -40,20 +42,17 @@ export const formatMessageLinks = (message) => {
   // Replace URLs with markdown links, but only for tollbrothers.com domains
   // This supports all subdomains: www.tollbrothers.com, home.tollbrothers.com, qa.tollbrothers.com, etc.
   formattedMessage = formattedMessage.replace(urlRegex, (match) => {
-    // Only create links for URLs containing tollbrothers.com (with or without subdomain)
-    if (match.includes('tollbrothers.com')) {
-      // Add https:// if no protocol is present
-      let url = match
-      if (!url.startsWith('http://') && !url.startsWith('https://')) {
-        url = `https://${url}`
-      } else if (url.startsWith('http://')) {
-        // Convert http:// to https:// for security
-        url = url.replace(/^http:\/\//i, 'https://')
-      }
-      return `[${match}](${url})`
+    // Add https:// if no protocol is present; convert http:// to https://
+    const url = /^https?:\/\//i.test(match) ? match.replace(/^http:\/\//i, 'https://') : `https://${match}`
+    let host
+    try {
+      host = new URL(url).hostname.toLowerCase()
+    } catch {
+      return match
     }
-    // If not a tollbrothers.com URL, leave it as is
-    return match
+    // Only link allowed domains (including subdomains)
+    const allowed = ALLOWED_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))
+    return allowed ? `[${match}](${url})` : match
   })
 
   return formattedMessage

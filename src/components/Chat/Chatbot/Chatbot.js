@@ -346,7 +346,7 @@ export const Chatbot = ({
     isOnline: chatStatus === 'online',
     chatPhoto,
     phone: isSearchPage ? chatPhone : pageSummaryData?.salesOffice?.onlineConcierge?.find((osc) => osc.phone)?.phone,
-    showOscOptions: !isLiveChat,
+    showOscOptions: !isLiveChat && !chatFormDialog?.isSending && !wasFormSubmitted,
     onAction: () => handleShowChatForm(chatStatus === 'online' ? undefined : { bypassLiveAgent: true })
   }
 
